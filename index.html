@@ -2,18 +2,305 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Mi página</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f9cfd9">
+<meta name="robots" content="noindex,nofollow">
+<title>Te enviaron un momento especial</title>
 <style>
-  body{font-family:system-ui,sans-serif;margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f4f4f5;color:#18181b}
-  main{max-width:600px;padding:2rem;text-align:center}
-  h1{font-size:2rem;margin:0 0 1rem}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;background:#111114}
+  body{display:flex;align-items:center;justify-content:center}
+
+  .stage{--bg1:#fff1f4;--bg2:#f9cfd9;--env:#eaa3b3;--flap:#dd8a9e;--seal:#b3243f;--ink:#8a2c40;--glow:#ff8fa8;
+    position:relative;width:100%;max-width:430px;height:100vh;height:100dvh;max-height:900px;min-height:560px;overflow:hidden;
+    background:radial-gradient(circle at 30% 20%,var(--bg1),var(--bg2));font-family:Georgia,'Times New Roman',serif;
+    cursor:pointer;user-select:none;-webkit-user-select:none}
+  @media (min-width:481px){.stage{border-radius:36px;box-shadow:0 20px 50px rgba(0,0,0,.5)}}
+  .stage.t-cumple{--bg1:#fff8e1;--bg2:#ffd9a0;--env:#f4b860;--flap:#ec9f3c;--seal:#e4572e;--ink:#9a4a12;--glow:#ffb347}
+  .stage.t-gracias{--bg1:#f3f8ee;--bg2:#cfe3c4;--env:#9cc28b;--flap:#85b073;--seal:#4f7d3f;--ink:#3d5f31;--glow:#9be07a}
+  .stage.t-recuerdo{--bg1:#f6f1fb;--bg2:#d9cdee;--env:#b7a3d8;--flap:#a28ac9;--seal:#6b4fa0;--ink:#52407c;--glow:#c3a8ff}
+
+  /* Manchas de color SIN filtros de desenfoque (degradados radiales: casi gratis para el celular) */
+  .blob{position:absolute;border-radius:50%;background:radial-gradient(circle,var(--env) 0%,transparent 68%);opacity:.6;animation:drift 10s ease-in-out infinite alternate}
+  .b1{width:320px;height:320px;top:-110px;right:-120px}
+  .b2{width:280px;height:280px;bottom:-60px;left:-110px;animation-delay:-5s}
+  @keyframes drift{to{transform:translate(16px,20px) scale(1.08)}}
+
+  .title{position:absolute;top:11%;left:0;right:0;padding:0 24px;text-align:center;color:var(--ink);font-size:25px;font-style:italic;line-height:1.3;transition:opacity .5s ease}
+  .title small{display:block;font:12px system-ui,sans-serif;letter-spacing:3px;margin-top:14px;opacity:.65;animation:pulse 2s infinite}
+  @keyframes pulse{50%{opacity:.25}}
+  .open .title{opacity:0}
+
+  /* Antes de abrir: aura, destellos y un guiño del sobre */
+  .aura{position:absolute;left:50%;top:42%;width:300px;height:300px;margin:-75px 0 0 -150px;border-radius:50%;
+    background:radial-gradient(circle,rgba(255,255,255,.95) 0%,var(--glow) 35%,transparent 70%);opacity:.55;animation:aura 3.4s ease-in-out infinite;transition:opacity .6s}
+  @keyframes aura{50%{transform:scale(1.15);opacity:.8}}
+  .open .aura{animation:none;opacity:0}
+  .sp{position:absolute;color:#fff;text-shadow:0 0 8px var(--glow),0 0 14px var(--glow);font-size:16px;opacity:0;animation:tw 2.8s ease-in-out infinite;transition:visibility 0s .4s}
+  @keyframes tw{0%,100%{opacity:0;transform:scale(.4) rotate(0)}50%{opacity:1;transform:scale(1.1) rotate(25deg)}}
+  .open .sp{visibility:hidden}
+
+  .env{position:absolute;left:calc(50% - 120px);width:240px;height:150px;top:42%;perspective:700px;transition:transform 1.1s .5s cubic-bezier(.4,0,.2,1),opacity 1s;filter:drop-shadow(0 10px 14px rgba(0,0,0,.18));animation:float 5s ease-in-out infinite}
+  @keyframes float{0%,100%{transform:translateY(0) rotate(0)}35%{transform:translateY(-7px) rotate(0)}78%{transform:translateY(0) rotate(0)}82%{transform:translateY(-2px) rotate(-2deg)}86%{transform:translateY(-2px) rotate(2deg)}90%{transform:translateY(-1px) rotate(-1deg)}94%{transform:translateY(0) rotate(0)}}
+  .open .env{animation:none;transform:translateY(190px)}
+  .env svg{position:absolute;left:0;overflow:visible}
+  .back{top:0;z-index:1}
+  .front{top:0;z-index:4}
+  .flap-wrap{position:absolute;left:0;top:0;width:240px;height:100px;transform-origin:50% 0;z-index:5;transition:transform .8s cubic-bezier(.4,0,.2,1)}
+  .flap-wrap svg{top:0}
+  .open .flap-wrap{transform:rotateX(180deg);animation:flapz .8s forwards}
+  @keyframes flapz{0%,45%{z-index:5}46%,100%{z-index:2}}
+
+  .seal{position:absolute;left:50%;top:92px;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--seal),#fff 35%),var(--seal));
+    box-shadow:0 3px 6px rgba(0,0,0,.3);z-index:6;display:flex;align-items:center;justify-content:center;font-size:21px;
+    transition:transform .35s ease,opacity .35s ease;animation:beat 1.8s ease-in-out infinite}
+  .seal:after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--seal);opacity:0;animation:ripple 1.8s ease-out infinite}
+  @keyframes beat{50%{transform:scale(1.1)}}
+  @keyframes ripple{0%{transform:scale(.9);opacity:.6}100%{transform:scale(1.9);opacity:0}}
+  .open .seal{animation:none;transform:scale(1.6);opacity:0}
+  .open .seal:after{animation:none}
+
+  /* Estallido al romper el sello */
+  .pop{position:absolute;z-index:40;pointer-events:none;font-size:15px;opacity:0;animation:pop 1.3s cubic-bezier(.2,.7,.3,1) forwards}
+  @keyframes pop{0%{opacity:1;transform:translate(0,0) scale(.4)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.2) rotate(var(--r))}}
+
+  .carta{position:absolute;left:15px;width:210px;top:12px;height:112px;z-index:3;background:#fffdf7;border-radius:18px;
+    box-shadow:0 6px 16px rgba(0,0,0,.14);overflow:hidden;text-align:center;
+    transition:top 1.1s .9s cubic-bezier(.3,1.1,.4,1),height 1.1s .9s cubic-bezier(.3,1.1,.4,1),z-index 0s .9s}
+  .open .carta{top:-330px;height:360px}
+  .inner{padding:16px 16px 0;opacity:0;transition:opacity .8s 1.9s}
+  .open .inner{opacity:1}
+  .foto{width:178px;height:178px;margin:0 auto;border:5px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.2);
+    border-radius:46% 54% 50% 50% / 52% 46% 54% 48%;background:#ddd center/cover no-repeat}
+  .hola{margin:14px 0 0;color:var(--ink);font-size:16px;font-style:italic}
+
+  /* Cuando la carta termina de subir: ella se aleja y la pantalla completa aparece (solo opacidad + escala, va por GPU) */
+  .open.go .env{opacity:0;transform:translateY(190px) scale(1.12)}
+  .reveal{position:absolute;inset:0;z-index:20;opacity:0;visibility:hidden;pointer-events:none;background:#000;transform:scale(1.06);
+    transition:opacity 1.1s ease,transform 1.6s cubic-bezier(.2,.7,.2,1),visibility 0s 1.2s}
+  .go .reveal{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition:opacity 1.1s ease,transform 1.6s cubic-bezier(.2,.7,.2,1),visibility 0s}
+  .bg{position:absolute;inset:0;background:center/cover no-repeat}
+  .reveal:not(.fit) .bg{inset:-4%;animation:kb 20s ease-in-out infinite alternate}
+  @keyframes kb{to{transform:scale(1.07)}}
+  .fitwrap{position:absolute;left:16px;right:16px;top:64px;bottom:250px;display:none;align-items:center;justify-content:center}
+  .reveal.fit .fitwrap{display:flex}
+  .fitwrap img{max-width:100%;max-height:100%;border-radius:22px;box-shadow:0 14px 40px rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.25)}
+  .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.3) 0%,rgba(0,0,0,0) 26%,rgba(0,0,0,0) 45%,rgba(0,0,0,.55) 100%)}
+  .reveal.fit .shade{background:rgba(0,0,0,.28)}
+
+  /* El cristal (backdrop-filter) solo se pinta cuando ya terminó el movimiento grande */
+  .ui{position:absolute;inset:0;opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity .8s,transform .8s cubic-bezier(.2,.8,.2,1),visibility 0s .8s}
+  .ready .ui{opacity:1;visibility:visible;transform:none;transition:opacity .8s,transform .8s cubic-bezier(.2,.8,.2,1),visibility 0s}
+
+  .pill{position:absolute;top:calc(22px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);padding:8px 18px;border-radius:999px;font:600 11px system-ui,sans-serif;letter-spacing:2px;color:#fff;white-space:nowrap}
+  .glass{background:rgba(255,255,255,.16);backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);
+    border:1px solid rgba(255,255,255,.38);box-shadow:0 10px 30px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(255,255,255,.08)}
+  .cap{position:absolute;left:18px;right:18px;bottom:calc(24px + env(safe-area-inset-bottom));border-radius:30px;padding:20px 18px 16px;text-align:center;color:#fff}
+  .cap .msg{font-size:20px;font-style:italic;line-height:1.3;text-shadow:0 1px 8px rgba(0,0,0,.35);margin:0;min-height:26px}
+  .cap .msg:after{content:"";display:inline-block;width:2px;height:1em;background:#fff;margin-left:3px;vertical-align:-2px;animation:cur .9s steps(1) infinite}
+  .cap .msg.fin:after{display:none}
+  @keyframes cur{50%{opacity:0}}
+  .cap .line{height:1px;margin:14px 20px 12px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.6),transparent)}
+  .row{display:flex;align-items:center;gap:14px}
+  .playbtn{position:relative;flex:none;width:68px;height:68px;border-radius:50%;border:1px solid rgba(255,255,255,.7);cursor:pointer;color:#fff;font-size:24px;
+    background:linear-gradient(145deg,rgba(255,255,255,.4),rgba(255,255,255,.12));
+    box-shadow:0 6px 18px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.8);display:flex;align-items:center;justify-content:center;padding:0}
+  .playbtn:before{content:"";position:absolute;inset:-6px;border-radius:50%;border:1px solid rgba(255,255,255,.45);animation:ring 2.4s ease-out infinite}
+  @keyframes ring{0%{transform:scale(.9);opacity:.9}100%{transform:scale(1.35);opacity:0}}
+  .on-air .playbtn:before{animation-duration:1.4s}
+  .wave{flex:1;text-align:left;min-width:0}
+  .bars{display:flex;gap:3px;height:28px;align-items:center}
+  .bars i{flex:1;max-width:4px;height:8px;background:rgba(255,255,255,.85);border-radius:3px}
+  .bars i:nth-child(3n){height:14px}.bars i:nth-child(4n){height:20px}.bars i:nth-child(5n){height:11px}
+  .on-air .bars i{animation:bar .6s ease-in-out infinite alternate}
+  .bars i:nth-child(odd){animation-delay:.2s!important}.bars i:nth-child(3n){animation-delay:.4s!important}
+  @keyframes bar{from{transform:scaleY(.5)}to{transform:scaleY(1.7)}}
+  .prog{height:3px;border-radius:3px;background:rgba(255,255,255,.3);margin-top:8px;overflow:hidden}
+  .prog b{display:block;height:100%;width:0;background:#fff;border-radius:3px}
+  .tm{font:11px system-ui,sans-serif;color:rgba(255,255,255,.9);margin-top:5px;display:flex;justify-content:space-between}
+
+  /* Iconos que suben flotando (solo transform + opacity) */
+  .fl{position:absolute;bottom:-30px;font-size:20px;opacity:0;pointer-events:none;z-index:30}
+  .ready .fl{animation:rise 8s ease-in infinite;animation-delay:calc(var(--i)*1.1s)}
+  @keyframes rise{0%{opacity:0;transform:translate(0,0) scale(.6)}15%{opacity:.7}50%{transform:translate(18px,-320px) scale(1)}100%{opacity:0;transform:translate(-14px,-680px) scale(1.1)}}
+
+  @media (prefers-reduced-motion:reduce){.env,.seal,.seal:after,.blob,.aura,.sp,.bg,.fl{animation:none!important}}
 </style>
 </head>
 <body>
-<main>
-  <h1>¡Hola! 👋</h1>
-  <p>Esta página está alojada en GitHub Pages. Edita <code>index.html</code> para cambiarla.</p>
-</main>
+<div class="stage" id="stage">
+  <div class="blob b1"></div><div class="blob b2"></div>
+  <div class="title" id="titulo"></div>
+
+  <div class="aura"></div>
+  <span class="sp" style="left:14%;top:30%;animation-delay:0s">✦</span>
+  <span class="sp" style="left:80%;top:27%;animation-delay:.7s;font-size:20px">✦</span>
+  <span class="sp" style="left:22%;top:66%;animation-delay:1.4s;font-size:13px">✦</span>
+  <span class="sp" style="left:86%;top:62%;animation-delay:2.1s">✦</span>
+  <span class="sp" style="left:50%;top:24%;animation-delay:1s;font-size:12px">✦</span>
+  <span class="sp" style="left:64%;top:72%;animation-delay:.3s;font-size:14px">✦</span>
+
+  <div class="env" id="env">
+    <svg class="back" width="240" height="150" viewBox="0 0 240 150"><rect width="240" height="150" rx="20" fill="var(--env)"/></svg>
+    <div class="carta">
+      <div class="inner">
+        <div class="foto" id="fotoCarta"></div>
+        <p class="hola">Para ti ♥</p>
+      </div>
+    </div>
+    <svg class="front" width="240" height="150" viewBox="0 0 240 150">
+      <path d="M20 150 Q0 150 0 130 L0 34 Q0 26 8 31 L110 98 Q120 104 130 98 L232 31 Q240 26 240 34 L240 130 Q240 150 220 150 Z" fill="var(--env)" stroke="rgba(0,0,0,.07)" stroke-width="1.5" stroke-linejoin="round"/>
+    </svg>
+    <div class="flap-wrap">
+      <svg width="240" height="110" viewBox="0 0 240 110">
+        <path d="M0 22 Q0 0 22 0 L218 0 Q240 0 240 22 Q240 32 231 37 L130 99 Q120 106 110 99 L9 37 Q0 32 0 22 Z" fill="var(--flap)" stroke="rgba(0,0,0,.07)" stroke-width="1.5" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="seal" id="sello"></div>
+  </div>
+
+  <div class="reveal" id="reveal">
+    <div class="bg" id="bg"></div>
+    <div class="fitwrap"><img id="fotoFit" alt=""></div>
+    <div class="shade"></div>
+    <div class="ui">
+      <div class="pill glass" id="pill"></div>
+      <div class="cap glass">
+        <p class="msg" id="mensaje"></p>
+        <div class="line"></div>
+        <div class="row">
+          <button class="playbtn" id="pb" aria-label="Reproducir audio">▶</button>
+          <div class="wave">
+            <div class="bars" id="bars"></div>
+            <div class="prog"><b id="pr"></b></div>
+            <div class="tm"><span>Mensaje de voz</span><span id="tiempo">0:00</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <span class="fl" style="--i:0;left:10%" data-ico></span>
+  <span class="fl" style="--i:1;left:28%" data-ico></span>
+  <span class="fl" style="--i:2;left:46%" data-ico></span>
+  <span class="fl" style="--i:3;left:64%" data-ico></span>
+  <span class="fl" style="--i:4;left:80%" data-ico></span>
+  <span class="fl" style="--i:5;left:92%" data-ico></span>
+</div>
+
+<audio id="aud" preload="metadata"></audio>
+
+<script>
+  // ---- Configuración de esta tarjeta (después vendrá de la base de datos) ----
+  var CONFIG = {
+    tema: 'amor',                       // amor | cumple | gracias | recuerdo
+    foto: 'foto.jpg',
+    audio: 'audio.m4a',
+    mensaje: 'Para ti, con todo mi cariño'
+  };
+  var TEMAS = {
+    amor:     {cls:'',           ico:'♥',  fl:'♥',  pop:['♥','💗','✨'],   tit:'Te enviaron un<br>momento especial', pill:'PARA TI'},
+    cumple:   {cls:'t-cumple',   ico:'🎈', fl:'🎈', pop:['🎉','🎈','✨'],  tit:'Alguien quiere<br>celebrarte hoy',    pill:'FELIZ CUMPLEAÑOS'},
+    gracias:  {cls:'t-gracias',  ico:'🌿', fl:'🍃', pop:['🍃','🌸','✨'],  tit:'Un recuerdo<br>hecho para ti',        pill:'GRACIAS'},
+    recuerdo: {cls:'t-recuerdo', ico:'✦',  fl:'✨', pop:['✨','🕊️','✦'],  tit:'Un momento<br>que no se olvida',      pill:'EN MEMORIA'}
+  };
+  var q = new URLSearchParams(location.search);
+  if (q.get('tema') && TEMAS[q.get('tema')]) CONFIG.tema = q.get('tema');
+
+  var $ = function(id){ return document.getElementById(id); };
+  var stage = $('stage'), aud = $('aud'), abierto = false;
+  var t = TEMAS[CONFIG.tema];
+  var reducir = matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+  stage.className = 'stage ' + t.cls;
+  $('titulo').innerHTML = t.tit + '<small>TOCA EL SOBRE</small>';
+  $('sello').textContent = t.ico;
+  $('pill').textContent = t.pill;
+  document.querySelectorAll('[data-ico]').forEach(function(e){ e.textContent = t.fl; });
+  aud.src = CONFIG.audio;
+
+  var url = 'url("' + CONFIG.foto + '")';
+  $('fotoCarta').style.backgroundImage = url;
+  $('bg').style.backgroundImage = url;
+  $('fotoFit').src = CONFIG.foto;
+
+  // Foto horizontal: fondo suave + foto completa. Foto vertical: pantalla completa.
+  // El "desenfoque" se hace reduciendo la foto a 48 px y estirándola: cero filtros costosos.
+  var probe = new Image();
+  probe.onload = function(){
+    if (probe.width / probe.height > 0.75) {
+      $('reveal').classList.add('fit');
+      try {
+        var c = document.createElement('canvas'), w = 48, h = 84;
+        c.width = w; c.height = h;
+        var ctx = c.getContext('2d'), s = Math.max(w / probe.width, h / probe.height);
+        ctx.drawImage(probe, (w - probe.width * s) / 2, (h - probe.height * s) / 2, probe.width * s, probe.height * s);
+        // 2.º paso: se agranda un poco con un desenfoque mínimo (en un lienzo diminuto, una sola vez) para que no se vean cuadritos
+        var c2 = document.createElement('canvas'); c2.width = 120; c2.height = 210;
+        var x2 = c2.getContext('2d');
+        x2.imageSmoothingEnabled = true; x2.imageSmoothingQuality = 'high';
+        if ('filter' in x2) x2.filter = 'blur(7px)';
+        x2.drawImage(c, -12, -21, 144, 252);
+        $('bg').style.backgroundImage = 'url(' + c2.toDataURL('image/jpeg', .85) + ')';
+      } catch (e) {}
+    }
+  };
+  probe.src = CONFIG.foto;
+
+  var bars = $('bars');
+  for (var i = 0; i < 26; i++) bars.appendChild(document.createElement('i'));
+
+  // Estallido de iconos desde el sello
+  function estallido(){
+    if (reducir) return;
+    var env = $('env').getBoundingClientRect(), st = stage.getBoundingClientRect();
+    var cx = env.left - st.left + 120, cy = env.top - st.top + 92;
+    for (var i = 0; i < 14; i++) {
+      var p = document.createElement('span'), a = (i / 14) * Math.PI * 2 + Math.random() * .4, d = 70 + Math.random() * 110;
+      p.className = 'pop'; p.textContent = t.pop[i % t.pop.length];
+      p.style.left = cx + 'px'; p.style.top = cy + 'px';
+      p.style.setProperty('--dx', Math.cos(a) * d + 'px');
+      p.style.setProperty('--dy', Math.sin(a) * d - 40 + 'px');
+      p.style.setProperty('--r', (Math.random() * 120 - 60) + 'deg');
+      stage.appendChild(p);
+      setTimeout(function(el){ el.remove(); }, 1500, p);
+    }
+  }
+
+  function escribir(){
+    var el = $('mensaje'), txt = CONFIG.mensaje, i = 0;
+    if (reducir) { el.textContent = txt; el.classList.add('fin'); return; }
+    (function paso(){
+      el.textContent = txt.slice(0, ++i);
+      if (i < txt.length) setTimeout(paso, 55); else el.classList.add('fin');
+    })();
+  }
+
+  stage.addEventListener('click', function(){
+    if (abierto) return;
+    abierto = true;
+    stage.classList.add('open');
+    estallido();
+    setTimeout(function(){ stage.classList.add('go'); }, 3000);     // la foto pasa a pantalla completa
+    setTimeout(function(){ stage.classList.add('ready'); escribir(); }, 4200); // aparece el cristal
+  });
+
+  function mmss(s){ s = Math.max(0, Math.floor(s || 0)); return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'); }
+  function pintar(){
+    var d = aud.duration || 0;
+    $('pr').style.width = d ? (aud.currentTime / d * 100) + '%' : '0';
+    $('tiempo').textContent = aud.paused && !aud.currentTime ? mmss(d) : mmss(aud.currentTime) + ' / ' + mmss(d);
+  }
+  aud.addEventListener('loadedmetadata', pintar);
+  aud.addEventListener('timeupdate', pintar);
+  aud.addEventListener('play',  function(){ stage.classList.add('on-air');    $('pb').textContent = '❚❚'; });
+  aud.addEventListener('pause', function(){ stage.classList.remove('on-air'); $('pb').textContent = '▶'; });
+  aud.addEventListener('ended', function(){ aud.currentTime = 0; pintar(); });
+  $('pb').addEventListener('click', function(e){
+    e.stopPropagation();
+    if (aud.paused) aud.play().catch(function(){}); else aud.pause();
+  });
+</script>
 </body>
 </html>
