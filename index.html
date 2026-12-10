@@ -316,7 +316,7 @@
     $('pill').textContent = '';
   }
 
-  fetch('cards.json').then(function(r){ return r.json(); }).then(function(db){
+  fetch('cards.json', {cache: 'no-cache'}).then(function(r){ return r.json(); }).then(function(db){
     var c = q.get('c') || Object.keys(db)[0];
     if (!db[c]) return vacio();
     CONFIG = db[c]; iniciar();
