@@ -6,7 +6,9 @@
 <meta name="theme-color" content="#f9cfd9">
 <meta name="robots" content="noindex,nofollow">
 <title>Te enviaron un momento especial</title>
+<link rel="preload" href="fonts/dancing-script.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+  @font-face{font-family:'Dancing Script';src:url(fonts/dancing-script.woff2) format('woff2');font-weight:400 700;font-display:swap}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;background:#111114}
   body{display:flex;align-items:center;justify-content:center}
@@ -25,7 +27,7 @@
   .b1{width:320px;height:320px;top:-110px;right:-120px}
   .b2{width:280px;height:280px;bottom:-60px;left:-110px;animation-delay:-5s}
 
-  .title{position:absolute;top:11%;left:0;right:0;padding:0 24px;text-align:center;color:var(--ink);font-size:25px;font-style:italic;line-height:1.3;transition:opacity .5s ease}
+  .title{position:absolute;top:11%;left:0;right:0;padding:0 24px;text-align:center;color:var(--ink);font-family:'Dancing Script','Segoe Script','Brush Script MT',Georgia,cursive;font-weight:700;font-size:38px;line-height:1.1;transition:opacity .5s ease;text-shadow:0 2px 10px rgba(255,255,255,.7)}
   .title small{display:block;font:12px system-ui,sans-serif;letter-spacing:3px;margin-top:14px;opacity:.65;animation:pulse 2s infinite}
   @keyframes pulse{50%{opacity:.25}}
   .open .title{opacity:0}
@@ -73,7 +75,7 @@
   .open .inner{opacity:1}
   .foto{width:178px;height:178px;margin:0 auto;border:5px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.2);
     border-radius:46% 54% 50% 50% / 52% 46% 54% 48%;background:#ddd center/cover no-repeat}
-  .hola{margin:14px 0 0;color:var(--ink);font-size:16px;font-style:italic}
+  .hola{margin:10px 0 0;color:var(--ink);font-family:'Dancing Script','Segoe Script',Georgia,cursive;font-weight:700;font-size:28px;line-height:1}
 
   /* Cuando la carta termina de subir: ella se aleja y la pantalla completa aparece (solo opacidad + escala, va por GPU) */
   .open.go .env{opacity:0;transform:translateY(190px) scale(1.12)}
@@ -83,7 +85,7 @@
   .bg{position:absolute;inset:0;background:center/cover no-repeat}
   .reveal:not(.fit) .bg{inset:-4%;animation:kb 20s ease-in-out infinite alternate}
   @keyframes kb{to{transform:scale(1.07)}}
-  .fitwrap{position:absolute;left:16px;right:16px;top:64px;bottom:250px;display:none;align-items:center;justify-content:center}
+  .fitwrap{position:absolute;left:16px;right:16px;top:64px;bottom:280px;display:none;align-items:center;justify-content:center}
   .reveal.fit .fitwrap{display:flex}
   .fitwrap img{max-width:100%;max-height:100%;border-radius:22px;box-shadow:0 14px 40px rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.25)}
   .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.3) 0%,rgba(0,0,0,0) 26%,rgba(0,0,0,0) 45%,rgba(0,0,0,.55) 100%)}
@@ -97,7 +99,7 @@
   .glass{background:rgba(255,255,255,.16);backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);
     border:1px solid rgba(255,255,255,.38);box-shadow:0 10px 30px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(255,255,255,.08)}
   .cap{position:absolute;left:18px;right:18px;bottom:calc(24px + env(safe-area-inset-bottom));border-radius:30px;padding:20px 18px 16px;text-align:center;color:#fff}
-  .cap .msg{font-size:20px;font-style:italic;line-height:1.3;text-shadow:0 1px 8px rgba(0,0,0,.35);margin:0;min-height:26px}
+  .cap .msg{font-family:'Dancing Script','Segoe Script',Georgia,cursive;font-weight:700;font-size:32px;line-height:1.05;text-shadow:0 2px 10px rgba(0,0,0,.45);margin:0;min-height:68px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap}
   .cap .msg:after{content:"";display:inline-block;width:2px;height:1em;background:#fff;margin-left:3px;vertical-align:-2px;animation:cur .9s steps(1) infinite}
   .cap .msg.fin:after{display:none}
   @keyframes cur{50%{opacity:0}}
@@ -190,13 +192,8 @@
 <audio id="aud" preload="metadata"></audio>
 
 <script>
-  // ---- Configuración de esta tarjeta (después vendrá de la base de datos) ----
-  var CONFIG = {
-    tema: 'amor',                       // amor | cumple | gracias | recuerdo
-    foto: 'foto.jpg',
-    audio: 'audio.m4a',
-    mensaje: 'Para ti, con todo mi cariño'
-  };
+  // La tarjeta se elige con ?c=CODIGO y sus datos están en cards.json (después vendrán de la base de datos)
+  var CONFIG = null;
   var ICON = {
     heart:   '<svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>',
     balloon: '<svg viewBox="0 0 24 24"><path d="M12 2c3.9 0 6.5 3 6.5 6.8 0 4-3 7.2-6.5 8.7-3.5-1.5-6.5-4.7-6.5-8.7C5.5 5 8.1 2 12 2zm-1.3 16h2.6l1 2.4h-4.6l1-2.4z"/></svg>',
@@ -210,9 +207,10 @@
     recuerdo: {cls:'t-recuerdo', ico:'star', fl:'star', pop:['star','star','star'], tit:'Un momento<br>que no se olvida',      pill:'EN MEMORIA'}
   };
   var q = new URLSearchParams(location.search);
-  if (q.get('tema') && TEMAS[q.get('tema')]) CONFIG.tema = q.get('tema');
-
   var $ = function(id){ return document.getElementById(id); };
+
+  function iniciar(){
+  if (q.get('tema') && TEMAS[q.get('tema')]) CONFIG.tema = q.get('tema');
   var stage = $('stage'), aud = $('aud'), abierto = false;
   var t = TEMAS[CONFIG.tema];
   var reducir = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -305,6 +303,21 @@
     e.stopPropagation();
     if (aud.paused) aud.play().catch(function(){}); else aud.pause();
   });
+  }
+
+  // Código desconocido o sin asignar todavía
+  function vacio(){
+    $('stage').className = 'stage';
+    $('titulo').innerHTML = 'Este momento aún<br>se está preparando<small>VUELVE A ESCANEAR PRONTO</small>';
+    $('sello').innerHTML = ICON.heart;
+    $('pill').textContent = '';
+  }
+
+  fetch('cards.json').then(function(r){ return r.json(); }).then(function(db){
+    var c = q.get('c') || Object.keys(db)[0];
+    if (!db[c]) return vacio();
+    CONFIG = db[c]; iniciar();
+  }).catch(vacio);
 </script>
 </body>
 </html>
