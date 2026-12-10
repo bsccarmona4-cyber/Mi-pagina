@@ -21,10 +21,9 @@
   .stage.t-recuerdo{--bg1:#f6f1fb;--bg2:#d9cdee;--env:#b7a3d8;--flap:#a28ac9;--seal:#6b4fa0;--ink:#52407c;--glow:#c3a8ff}
 
   /* Manchas de color SIN filtros de desenfoque (degradados radiales: casi gratis para el celular) */
-  .blob{position:absolute;border-radius:50%;background:radial-gradient(circle,var(--env) 0%,transparent 68%);opacity:.6;animation:drift 10s ease-in-out infinite alternate}
+  .blob{position:absolute;border-radius:50%;background:radial-gradient(circle,var(--env) 0%,transparent 68%);opacity:.6}
   .b1{width:320px;height:320px;top:-110px;right:-120px}
   .b2{width:280px;height:280px;bottom:-60px;left:-110px;animation-delay:-5s}
-  @keyframes drift{to{transform:translate(16px,20px) scale(1.08)}}
 
   .title{position:absolute;top:11%;left:0;right:0;padding:0 24px;text-align:center;color:var(--ink);font-size:25px;font-style:italic;line-height:1.3;transition:opacity .5s ease}
   .title small{display:block;font:12px system-ui,sans-serif;letter-spacing:3px;margin-top:14px;opacity:.65;animation:pulse 2s infinite}
@@ -53,16 +52,17 @@
 
   .seal{position:absolute;left:50%;top:92px;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;
     background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--seal),#fff 35%),var(--seal));
-    box-shadow:0 3px 6px rgba(0,0,0,.3);z-index:6;display:flex;align-items:center;justify-content:center;font-size:21px;
+    box-shadow:0 3px 6px rgba(0,0,0,.3);z-index:6;display:flex;align-items:center;justify-content:center;
     transition:transform .35s ease,opacity .35s ease;animation:beat 1.8s ease-in-out infinite}
-  .seal:after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--seal);opacity:0;animation:ripple 1.8s ease-out infinite}
   @keyframes beat{50%{transform:scale(1.1)}}
-  @keyframes ripple{0%{transform:scale(.9);opacity:.6}100%{transform:scale(1.9);opacity:0}}
   .open .seal{animation:none;transform:scale(1.6);opacity:0}
-  .open .seal:after{animation:none}
 
   /* Estallido al romper el sello */
-  .pop{position:absolute;z-index:40;pointer-events:none;font-size:15px;opacity:0;animation:pop 1.3s cubic-bezier(.2,.7,.3,1) forwards}
+  .pop{position:absolute;z-index:40;pointer-events:none;width:18px;height:18px;opacity:0;animation:pop 1.3s cubic-bezier(.2,.7,.3,1) forwards}
+  .pop svg{width:100%;height:100%;fill:var(--seal)}
+  .seal svg{width:22px;height:22px;fill:#fff}
+  .fl svg{width:22px;height:22px;fill:#fff;filter:drop-shadow(0 1px 3px rgba(0,0,0,.35))}
+  .playbtn:focus-visible{outline:3px solid #fff;outline-offset:4px}
   @keyframes pop{0%{opacity:1;transform:translate(0,0) scale(.4)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.2) rotate(var(--r))}}
 
   .carta{position:absolute;left:15px;width:210px;top:12px;height:112px;z-index:3;background:#fffdf7;border-radius:18px;
@@ -121,7 +121,7 @@
   .tm{font:11px system-ui,sans-serif;color:rgba(255,255,255,.9);margin-top:5px;display:flex;justify-content:space-between}
 
   /* Iconos que suben flotando (solo transform + opacity) */
-  .fl{position:absolute;bottom:-30px;font-size:20px;opacity:0;pointer-events:none;z-index:30}
+  .fl{position:absolute;bottom:-30px;width:22px;height:22px;opacity:0;pointer-events:none;z-index:30}
   .ready .fl{animation:rise 8s ease-in infinite;animation-delay:calc(var(--i)*1.1s)}
   @keyframes rise{0%{opacity:0;transform:translate(0,0) scale(.6)}15%{opacity:.7}50%{transform:translate(18px,-320px) scale(1)}100%{opacity:0;transform:translate(-14px,-680px) scale(1.1)}}
 
@@ -138,8 +138,6 @@
   <span class="sp" style="left:80%;top:27%;animation-delay:.7s;font-size:20px">✦</span>
   <span class="sp" style="left:22%;top:66%;animation-delay:1.4s;font-size:13px">✦</span>
   <span class="sp" style="left:86%;top:62%;animation-delay:2.1s">✦</span>
-  <span class="sp" style="left:50%;top:24%;animation-delay:1s;font-size:12px">✦</span>
-  <span class="sp" style="left:64%;top:72%;animation-delay:.3s;font-size:14px">✦</span>
 
   <div class="env" id="env">
     <svg class="back" width="240" height="150" viewBox="0 0 240 150"><rect width="240" height="150" rx="20" fill="var(--env)"/></svg>
@@ -170,7 +168,7 @@
         <p class="msg" id="mensaje"></p>
         <div class="line"></div>
         <div class="row">
-          <button class="playbtn" id="pb" aria-label="Reproducir audio">▶</button>
+          <button class="playbtn" id="pb" aria-label="Reproducir o pausar el mensaje de voz">▶</button>
           <div class="wave">
             <div class="bars" id="bars"></div>
             <div class="prog"><b id="pr"></b></div>
@@ -199,11 +197,17 @@
     audio: 'audio.m4a',
     mensaje: 'Para ti, con todo mi cariño'
   };
+  var ICON = {
+    heart:   '<svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>',
+    balloon: '<svg viewBox="0 0 24 24"><path d="M12 2c3.9 0 6.5 3 6.5 6.8 0 4-3 7.2-6.5 8.7-3.5-1.5-6.5-4.7-6.5-8.7C5.5 5 8.1 2 12 2zm-1.3 16h2.6l1 2.4h-4.6l1-2.4z"/></svg>',
+    leaf:    '<svg viewBox="0 0 24 24"><path d="M20 4C10 4 4 9.5 4 16c0 1.2.2 2.4.7 3.5C6 15 9.5 11.5 14 9.5c-3.3 2.5-6 6-7 10.5C17 20 20 13 20 4z"/></svg>',
+    star:    '<svg viewBox="0 0 24 24"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg>'
+  };
   var TEMAS = {
-    amor:     {cls:'',           ico:'♥',  fl:'♥',  pop:['♥','💗','✨'],   tit:'Te enviaron un<br>momento especial', pill:'PARA TI'},
-    cumple:   {cls:'t-cumple',   ico:'🎈', fl:'🎈', pop:['🎉','🎈','✨'],  tit:'Alguien quiere<br>celebrarte hoy',    pill:'FELIZ CUMPLEAÑOS'},
-    gracias:  {cls:'t-gracias',  ico:'🌿', fl:'🍃', pop:['🍃','🌸','✨'],  tit:'Un recuerdo<br>hecho para ti',        pill:'GRACIAS'},
-    recuerdo: {cls:'t-recuerdo', ico:'✦',  fl:'✨', pop:['✨','🕊️','✦'],  tit:'Un momento<br>que no se olvida',      pill:'EN MEMORIA'}
+    amor:     {cls:'',           ico:'heart',   fl:'heart',   pop:['heart','star','heart'],     tit:'Te enviaron un<br>momento especial', pill:'PARA TI'},
+    cumple:   {cls:'t-cumple',   ico:'balloon', fl:'balloon', pop:['star','balloon','star'], tit:'Alguien quiere<br>celebrarte hoy',    pill:'FELIZ CUMPLEAÑOS'},
+    gracias:  {cls:'t-gracias',  ico:'leaf', fl:'leaf', pop:['leaf','star','leaf'], tit:'Un recuerdo<br>hecho para ti',        pill:'GRACIAS'},
+    recuerdo: {cls:'t-recuerdo', ico:'star', fl:'star', pop:['star','star','star'], tit:'Un momento<br>que no se olvida',      pill:'EN MEMORIA'}
   };
   var q = new URLSearchParams(location.search);
   if (q.get('tema') && TEMAS[q.get('tema')]) CONFIG.tema = q.get('tema');
@@ -215,9 +219,9 @@
 
   stage.className = 'stage ' + t.cls;
   $('titulo').innerHTML = t.tit + '<small>TOCA EL SOBRE</small>';
-  $('sello').textContent = t.ico;
+  $('sello').innerHTML = ICON[t.ico];
   $('pill').textContent = t.pill;
-  document.querySelectorAll('[data-ico]').forEach(function(e){ e.textContent = t.fl; });
+  document.querySelectorAll('[data-ico]').forEach(function(e){ e.innerHTML = ICON[t.fl]; });
   aud.src = CONFIG.audio;
 
   var url = 'url("' + CONFIG.foto + '")';
@@ -258,7 +262,7 @@
     var cx = env.left - st.left + 120, cy = env.top - st.top + 92;
     for (var i = 0; i < 14; i++) {
       var p = document.createElement('span'), a = (i / 14) * Math.PI * 2 + Math.random() * .4, d = 70 + Math.random() * 110;
-      p.className = 'pop'; p.textContent = t.pop[i % t.pop.length];
+      p.className = 'pop'; p.innerHTML = ICON[t.pop[i % t.pop.length]];
       p.style.left = cx + 'px'; p.style.top = cy + 'px';
       p.style.setProperty('--dx', Math.cos(a) * d + 'px');
       p.style.setProperty('--dy', Math.sin(a) * d - 40 + 'px');
