@@ -20,6 +20,7 @@
   @media (min-width:481px){.stage{border-radius:36px;box-shadow:0 20px 50px rgba(0,0,0,.5)}}
   .stage.t-cumple{--bg1:#fff8e1;--bg2:#ffd9a0;--env:#f4b860;--flap:#ec9f3c;--seal:#e4572e;--ink:#9a4a12;--glow:#ffb347}
   .stage.t-gracias{--bg1:#f3f8ee;--bg2:#cfe3c4;--env:#9cc28b;--flap:#85b073;--seal:#4f7d3f;--ink:#3d5f31;--glow:#9be07a}
+  .stage.t-bebe{--bg1:#f3fbfa;--bg2:#cdeee8;--env:#a9dcd3;--flap:#8fcfc4;--seal:#ee9d78;--ink:#2e6c65;--glow:#ffd2b6}
   .stage.t-recuerdo{--bg1:#f6f1fb;--bg2:#d9cdee;--env:#b7a3d8;--flap:#a28ac9;--seal:#6b4fa0;--ink:#52407c;--glow:#c3a8ff}
 
   /* Manchas de color SIN filtros de desenfoque (degradados radiales: casi gratis para el celular) */
@@ -62,7 +63,7 @@
   /* Estallido al romper el sello */
   .pop{position:absolute;z-index:40;pointer-events:none;width:18px;height:18px;opacity:0;animation:pop 1.3s cubic-bezier(.2,.7,.3,1) forwards}
   .pop svg{width:100%;height:100%;fill:var(--seal)}
-  .seal svg{width:22px;height:22px;fill:#fff}
+  .env .seal svg{position:static;width:22px;height:22px;fill:#fff}
   .fl svg{width:22px;height:22px;fill:#fff;filter:drop-shadow(0 1px 3px rgba(0,0,0,.35))}
   .playbtn:focus-visible{outline:3px solid #fff;outline-offset:4px}
   @keyframes pop{0%{opacity:1;transform:translate(0,0) scale(.4)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.2) rotate(var(--r))}}
@@ -198,12 +199,14 @@
     heart:   '<svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>',
     balloon: '<svg viewBox="0 0 24 24"><path d="M12 2c3.9 0 6.5 3 6.5 6.8 0 4-3 7.2-6.5 8.7-3.5-1.5-6.5-4.7-6.5-8.7C5.5 5 8.1 2 12 2zm-1.3 16h2.6l1 2.4h-4.6l1-2.4z"/></svg>',
     leaf:    '<svg viewBox="0 0 24 24"><path d="M20 4C10 4 4 9.5 4 16c0 1.2.2 2.4.7 3.5C6 15 9.5 11.5 14 9.5c-3.3 2.5-6 6-7 10.5C17 20 20 13 20 4z"/></svg>',
+    pie:     '<svg viewBox="0 0 24 24"><path d="M10.2 10.4c2.7 0 4.3 2.4 4.3 5.5 0 3.6-1.9 6.6-4.7 6.6s-4.4-2.8-4.4-6.1c0-3.5 1.9-6 4.8-6z"/><circle cx="5.4" cy="8.4" r="1.5"/><circle cx="8.4" cy="6.3" r="1.6"/><circle cx="11.8" cy="6" r="1.5"/><circle cx="14.8" cy="7.4" r="1.3"/><circle cx="16.7" cy="10" r="1.1"/></svg>',
     star:    '<svg viewBox="0 0 24 24"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg>'
   };
   var TEMAS = {
     amor:     {cls:'',           ico:'heart',   fl:'heart',   pop:['heart','star','heart'],     tit:'Te enviaron un<br>momento especial', pill:'PARA TI'},
     cumple:   {cls:'t-cumple',   ico:'balloon', fl:'balloon', pop:['star','balloon','star'], tit:'Alguien quiere<br>celebrarte hoy',    pill:'FELIZ CUMPLEAÑOS'},
     gracias:  {cls:'t-gracias',  ico:'leaf', fl:'leaf', pop:['leaf','star','leaf'], tit:'Un recuerdo<br>hecho para ti',        pill:'GRACIAS'},
+    bebe:     {cls:'t-bebe', ico:'pie', fl:'pie', pop:['pie','star','heart'], tit:'Un pequeño latido<br>llegó para ti', pill:'PEQUEÑO MILAGRO'},
     recuerdo: {cls:'t-recuerdo', ico:'star', fl:'star', pop:['star','star','star'], tit:'Un momento<br>que no se olvida',      pill:'EN MEMORIA'}
   };
   var q = new URLSearchParams(location.search);

@@ -8,7 +8,7 @@ Uso (una tarjeta):
 Uso (lote): una carpeta con pares que se llaman igual, por ejemplo 1.jpeg + 1.ogg, 2.jpg + 2.ogg ...
   .venv/bin/python scripts/nueva_tarjeta.py --lote ~/Downloads/dijes --tema amor
 
-Temas: amor | cumple | gracias | recuerdo. El mensaje y el tema se pueden cambiar después en cards.json.
+Temas: amor | cumple | gracias | bebe | recuerdo. El mensaje y el tema se pueden cambiar después en cards.json.
 """
 import argparse, json, secrets, subprocess, sys
 from pathlib import Path
@@ -18,7 +18,7 @@ import segno
 REPO = Path(__file__).resolve().parent.parent
 BASE_URL = "https://bsccarmona4-cyber.github.io/Mi-pagina/"
 ALFABETO = "abcdefghjkmnpqrstuvwxyz23456789"   # sin i, l, o, 0, 1 (se confunden)
-TEMAS = {"amor", "cumple", "gracias", "recuerdo"}
+TEMAS = {"amor", "cumple", "gracias", "bebe", "recuerdo"}
 EXT_FOTO = {".jpg", ".jpeg", ".png", ".webp", ".heic"}
 EXT_AUDIO = {".ogg", ".opus", ".m4a", ".mp3", ".aac", ".wav"}
 MENSAJE = "Para ti, con todo mi cariño"
